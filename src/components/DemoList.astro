@@ -1,0 +1,14 @@
+---
+import { demos } from '../demos';
+---
+
+<ul class="entries">
+  {
+    demos.map(({ slug, title, description }) => (
+      <li>
+        <a href={`/demos/${slug}/`}>{title}</a>
+        <p>{description}</p>
+      </li>
+    ))
+  }
+</ul>

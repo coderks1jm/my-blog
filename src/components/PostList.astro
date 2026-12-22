@@ -1,0 +1,25 @@
+---
+import type { Post } from '../lib/posts';
+import Date from './Date.astro';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+{posts.length === 0 && <p>No posts yet.</p>}
+<ul class="entries">
+  {
+    posts.map(({ id, data }) => (
+      <li>
+        <a href={`/blog/${id}/`}>{data.title}</a>
+        {data.draft && <strong> (draft)</strong>}
+        <p class="meta">
+          <Date date={data.pubDate} />
+        </p>
+        <p>{data.description}</p>
+      </li>
+    ))
+  }
+</ul>

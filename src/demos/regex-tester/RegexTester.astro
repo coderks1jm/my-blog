@@ -1,0 +1,20 @@
+<regex-tester>
+  <div class="field">
+    <label for="regex-pattern">Pattern</label>
+    <input id="regex-pattern" type="text" value="\b\w+@\w+\.\w+\b" spellcheck="false" autocapitalize="off" autocomplete="off" />
+  </div>
+  <div class="field">
+    <label for="regex-flags">Flags</label>
+    <input id="regex-flags" type="text" value="gi" maxlength="8" spellcheck="false" autocapitalize="off" autocomplete="off" />
+  </div>
+  <div class="field">
+    <label for="regex-text">Test text</label>
+    <textarea id="regex-text" rows="5" maxlength="20000" spellcheck="false">Contact ada@example.com or grace@example.org.</textarea>
+  </div>
+  <p class="meta" role="status" data-status>This demo needs JavaScript.</p>
+  <pre data-output tabindex="0" aria-label="Text with matches highlighted"></pre>
+</regex-tester>
+
+<script>
+  import './element';
+</script>

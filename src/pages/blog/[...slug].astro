@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import Comments from '../../components/Comments.astro';
+import Date from '../../components/Date.astro';
+import Tags from '../../components/Tags.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, comments, commentId } = post.data;
+const { Content } = await render(post);
+---
+
+<Base title={title} description={description} type="article">
+  <article data-pagefind-body>
+    <h1>{title}</h1>
+    <p class="meta" data-pagefind-ignore>
+      <Date date={pubDate} />
+      {updatedDate && <> (updated <Date date={updatedDate} />)</>}
+    </p>
+    <Content />
+    <Tags tags={tags} />
+  </article>
+  {comments && <Comments commentId={commentId} />}
+</Base>

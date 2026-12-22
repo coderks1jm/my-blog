@@ -1,0 +1,45 @@
+---
+import { commentsEnabled, GISCUS } from '../config';
+
+interface Props {
+  commentId: string;
+}
+const { commentId } = Astro.props;
+const category = encodeURIComponent(GISCUS.category.toLowerCase().replaceAll(' ', '-'));
+---
+
+{
+  commentsEnabled && (
+    <section class="comments" aria-labelledby="comments-heading">
+      <h2 id="comments-heading">Comments</h2>
+      <p class="meta">
+        Comments are stored in GitHub Discussions. You need a GitHub account to post, and this section
+        is loaded from giscus.app.
+      </p>
+      <noscript>
+        <a href={`https://github.com/${GISCUS.repo}/discussions/categories/${category}`}>
+          Read the comments on GitHub
+        </a>
+      </noscript>
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={GISCUS.repo}
+        data-repo-id={GISCUS.repoId}
+        data-category={GISCUS.category}
+        data-category-id={GISCUS.categoryId}
+        data-mapping="specific"
+        data-term={commentId}
+        data-strict="1"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="preferred_color_scheme"
+        data-lang="en"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async
+      />
+    </section>
+  )
+}

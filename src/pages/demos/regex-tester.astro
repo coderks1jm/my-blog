@@ -1,0 +1,15 @@
+---
+import { getDemo } from '../../demos';
+import RegexTester from '../../demos/regex-tester/RegexTester.astro';
+import Base from '../../layouts/Base.astro';
+
+const { title, description } = getDemo('regex-tester');
+---
+
+<Base title={title} description={description}>
+  <article data-pagefind-body>
+    <h1>{title}</h1>
+    <p>{description}</p>
+    <RegexTester />
+  </article>
+</Base>
