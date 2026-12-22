@@ -1,4 +1,4 @@
-# dev-site
+# my-blog
 
 A static blog with browser-only demos. Built with Astro, hosted on Cloudflare, with comments in GitHub Discussions through Giscus.
 
@@ -72,7 +72,7 @@ Every push to `main` then deploys. Cloudflare does not wait for GitHub Actions, 
 3. Add these rules to `public/_headers`, using your own `workers.dev` address:
 
    ```
-   https://dev-site.YOUR-SUBDOMAIN.workers.dev/*
+   https://my-blog.YOUR-SUBDOMAIN.workers.dev/*
      X-Robots-Tag: noindex
 
    https://YOUR-DOMAIN/*
