@@ -1,9 +1,9 @@
 export const SITE = {
-  title: 'Your Site Name',
-  author: 'Your Name',
-  description: 'Notes on software engineering, with demos you can run.',
+  title: 'Tarun Singh',
+  author: 'Tarun Singh',
+  description: 'Software engineering blog',
   // Production origin, without a trailing slash. Keep giscus.json in step (a test checks this).
-  url: 'https://example.com',
+  url: 'https://my-blog.tarun10k.workers.dev',
 };
 
 /**
@@ -11,10 +11,10 @@ export const SITE = {
  * Comments are hidden until repo, repoId and categoryId are all set.
  */
 export const GISCUS = {
-  repo: '', // 'owner/name'
-  repoId: '',
+  repo: 'coderks1jm/my-blog',
+  repoId: 'R_kgDOWd_Vpw',
   category: 'Comments',
-  categoryId: '',
+  categoryId: 'DIC_kwDOWd_Vp84DOLvw',
 };
 
 export const commentsEnabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
