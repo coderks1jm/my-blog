@@ -1,0 +1,23 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const sections = Astro.props.headings.filter(({ depth }) => depth === 2);
+---
+
+{
+  sections.length >= 4 && (
+    <nav class="toc" aria-labelledby="toc-title" data-pagefind-ignore>
+      <p id="toc-title">On this page</p>
+      <ul>
+        {sections.map(({ slug, text }) => (
+          <li>
+            <a href={`#${slug}`}>{text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
