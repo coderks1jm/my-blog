@@ -25,7 +25,7 @@ docker compose --profile preview up --build preview   # http://localhost:8787
 ```
 
 - After dependencies change, run `docker compose down -v`, then `docker compose up --build dev`.
-- On Windows, keep the repo inside the WSL file system. Live reload is unreliable from `C:\`.
+- The dev container polls for file changes, so live reload works from a Windows drive such as `C:\`. Keeping the repo inside the WSL file system is still faster.
 - On Linux, the container runs as user ID 1000, which must be able to write to the project folder.
 
 Docker is for local use only. Production has no container.

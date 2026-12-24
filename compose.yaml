@@ -6,6 +6,10 @@ services:
     init: true
     ports:
       - "127.0.0.1:4321:4321"
+    environment:
+      # File-change events don't cross the mount from a Windows drive, so poll instead.
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "500"
     volumes:
       - .:/app
       - node_modules:/app/node_modules

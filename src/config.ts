@@ -1,7 +1,7 @@
 export const SITE = {
   title: 'Tarun Singh',
   author: 'Tarun Singh',
-  description: 'Software engineering blog',
+  description: 'Random musings and thoughts on software engineering',
   // Production origin, without a trailing slash. Keep giscus.json in step (a test checks this).
   url: 'https://my-blog.tarun10k.workers.dev',
 };
