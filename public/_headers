@@ -1,8 +1,9 @@
 # Applied by Cloudflare and by `npm run preview`, but not by `npm run dev`.
 # 'wasm-unsafe-eval' lets Pagefind run its WebAssembly search. It does not allow JavaScript eval.
 # style-src-attr is needed for the style attributes that code highlighting generates.
+# static.cloudflareinsights.com serves the Web Analytics script, which Cloudflare adds on the custom domain.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://giscus.app; style-src 'self' https://giscus.app; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src https://giscus.app; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://giscus.app https://static.cloudflareinsights.com; style-src 'self' https://giscus.app; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src https://giscus.app; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

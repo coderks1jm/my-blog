@@ -93,4 +93,6 @@ Moderate in the repo's Discussions tab, where you can hide, delete, lock or bloc
 
 Dependabot opens grouped updates monthly. Also turn on Dependabot security updates in the repo settings. Roll back a bad deploy from the Worker's Deployments page in Cloudflare.
 
+Visitor statistics are in the Cloudflare dashboard under Web Analytics. Nothing is shown on the site.
+
 `npm audit` currently reports advisories in `css-what` and `domutils`, which Astro uses through `svgo` at build time. That code never reaches visitors and only processes files in this repo. Do not run `npm audit fix --force`: it downgrades Astro by two major versions.
