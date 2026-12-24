@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Comments from '../../components/Comments.astro';
 import Date from '../../components/Date.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
 import Tags from '../../components/Tags.astro';
 import Base from '../../layouts/Base.astro';
 import { getPosts, type Post } from '../../lib/posts';
@@ -16,7 +17,7 @@ interface Props {
 }
 const { post } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, comments, commentId } = post.data;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 ---
 
 <Base title={title} description={description} type="article">
@@ -26,6 +27,7 @@ const { Content } = await render(post);
       <Date date={pubDate} />
       {updatedDate && <> (updated <Date date={updatedDate} />)</>}
     </p>
+    <TableOfContents headings={headings} />
     <Content />
     <Tags tags={tags} />
   </article>

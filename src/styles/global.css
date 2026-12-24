@@ -131,6 +131,25 @@ a {
   list-style: none;
 }
 
+.toc {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.toc p {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+.toc ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.toc li {
+  margin: 0.25rem 0;
+}
+
 code,
 pre,
 regex-tester input,
@@ -206,6 +225,15 @@ textarea {
 }
 textarea {
   resize: vertical;
+}
+
+.contains-task-list {
+  padding-left: 1.5rem;
+  list-style: none;
+}
+.task-list-item input {
+  width: auto;
+  margin: 0 0.5rem 0 -1.5rem;
 }
 .field {
   margin-bottom: 1rem;
