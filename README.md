@@ -65,6 +65,8 @@ The Content Security Policy blocks inline scripts and `<style>` elements. Load c
 
 Every push to `main` then deploys. Cloudflare does not wait for GitHub Actions, so protect `main` and require the `test` and `docker` checks on pull requests.
 
+Each pull request also gets a preview site, and Cloudflare posts its URL as a comment there. Preview URLs are public.
+
 ### Attach a domain
 
 1. Add the domain to the Worker in Cloudflare.
