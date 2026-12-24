@@ -10,3 +10,10 @@
 # These file names contain a content hash, so they never change.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Keep the workers.dev copy out of search results.
+https://my-blog.tarun10k.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://ktarunsingh.dev/*
+  Strict-Transport-Security: max-age=31536000

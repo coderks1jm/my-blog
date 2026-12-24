@@ -3,7 +3,7 @@ export const SITE = {
   author: 'Tarun Singh',
   description: 'Thoughts on software engineering',
   // Production origin, without a trailing slash. Keep giscus.json in step (a test checks this).
-  url: 'https://my-blog.tarun10k.workers.dev',
+  url: 'https://ktarunsingh.dev',
 };
 
 /**
