@@ -8,5 +8,7 @@
     "directory": "./dist",
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // Lets Cloudflare publish a preview of each pull request. Empty because there is nothing to configure.
+  "previews": {}
 }
