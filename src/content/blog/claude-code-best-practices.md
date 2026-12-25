@@ -9,7 +9,7 @@ commentId: claude-code-opus55-best-practices
 
 ## Overview
 
-I have been reading articles on the [Claude Dev blog](https://claude.dev/) and [Addy Osmani's articles on X](https://x.com/addyosmani/articles), and [this best practices article by Lydia](https://claude.dev/blog/rethinking-claude-code-best-practices/) stood out. It was insightful, considering that the Claude Code team ships software that is about 90% written by Claude itself! My organization is also in the same boat, but it would be helpful to learn the best practices for shipping with Claude Code and share them with my team.
+I have been reading articles on the [Claude Dev blog](https://claude.dev/) and [Addy Osmani's articles on X](https://x.com/addyosmani/articles), and [this best practices article by Lydia](https://claude.dev/blog/rethinking-claude-code-best-practices/) stood out. It was insightful, considering that the Claude Code team ships software that is about 90% written by Claude itself! My engineering team is also in the same boat, so I wanted to learn the best practices for shipping with Claude Code and share them with everyone.
 
 I asked Opus 5.5 to create a summary so that I can refer back to it whenever needed. At the end of this article there is an example and a prompt that can do all this setup.
 
@@ -481,7 +481,7 @@ The general-purpose setup prompt is in [Rethinking Claude Code best practices â†
 One habit I'm keeping is using Plan mode by default, especially for open-ended features. I go back and forth with Claude until I'm happy with the plan, because a wrong approach is cheaper to fix before any code is written.
 
 Here are the new things I'll try:
-1. **A leaner `CLAUDE.md`.** Ours is bloated, so I'll cut it down to what Claude can't learn from the code.
+1. **A leaner `CLAUDE.md`.** I'll trim ours down to what Claude can't learn from the code.
 2. **Locked acceptance tests.** We'll agree on what "done" means first, and Claude won't be able to change the tests to make them pass.
 3. **Hooks and a `verify` skill.** Claude will have to run the app and pass the checks before it can say it's finished.
 4. **A `REVIEW.md`.** It will tell the AI reviewer which mistakes matter most to us.
