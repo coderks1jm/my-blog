@@ -57,6 +57,10 @@ Drafts are left off the site, but anyone can read them if this repo is public.
 
 The Content Security Policy blocks inline scripts and `<style>` elements. Load code from a `<script>` that imports a file, as `regex-tester` does. Astro `client:*` components will not work. If a demo needs another host, add that host to `public/_headers`. `npm run dev` does not apply these headers, so check new demos with `npm run preview`.
 
+## Light and dark mode
+
+The site follows the visitor's system setting. The button in the header overrides it for that browser. Define colors in `src/styles/global.css` with `light-dark()`, not a `prefers-color-scheme` media query, so they follow the button.
+
 ## Deploy
 
 1. In Cloudflare, create a Worker by importing this GitHub repo. Its name must match `name` in `wrangler.jsonc`.

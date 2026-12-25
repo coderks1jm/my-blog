@@ -61,6 +61,30 @@ test('security headers are sent and inline scripts are blocked', async ({ page }
   expect(await page.evaluate(() => 'injected' in window)).toBe(false);
 });
 
+test('light/dark button overrides the system setting and can return to it', async ({
+  page,
+  colorScheme,
+}) => {
+  const errors = collectErrors(page);
+  const other = colorScheme === 'dark' ? 'light' : 'dark';
+  const colors = { light: 'rgb(255, 255, 255)', dark: 'rgb(20, 22, 26)' };
+  const system = colorScheme === 'dark' ? 'dark' : 'light';
+  const body = page.locator('body');
+
+  await page.goto('/');
+  await expect(body).toHaveCSS('background-color', colors[system]);
+
+  await page.getByRole('button', { name: `Switch to ${other} mode` }).click();
+  await expect(body).toHaveCSS('background-color', colors[other]);
+  await page.goto('/about/');
+  await expect(body).toHaveCSS('background-color', colors[other]);
+
+  await page.getByRole('button', { name: `Switch to ${system} mode` }).click();
+  await expect(body).toHaveCSS('background-color', colors[system]);
+  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBeNull();
+  expect(errors).toEqual([]);
+});
+
 test('search finds content and reports when there is none', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/search/');

@@ -11,6 +11,8 @@ export default defineConfig({
   markdown: {
     shikiConfig: {
       themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
+      // global.css picks the colors, so that the light/dark button applies to code too.
+      defaultColor: false,
     },
   },
   // The CSP in public/_headers forbids inline scripts and <style> elements,

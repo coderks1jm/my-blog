@@ -9,6 +9,13 @@
   --mark: light-dark(#ffe58a, #6b5300);
   --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
 }
+/* A choice made with the light/dark button overrides the system setting. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
 
 *,
 *::before,
@@ -79,9 +86,39 @@ a {
 .site-header a[aria-current] {
   text-decoration: underline;
 }
-.site-header nav {
+.site-header nav,
+.site-menu {
   display: flex;
   gap: 1.25rem;
+}
+.site-menu {
+  align-items: center;
+}
+.theme-toggle {
+  display: flex;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+/* Hidden until the script is ready, so it never shows without JavaScript. */
+.theme-toggle:not([data-next]) {
+  visibility: hidden;
+}
+.theme-toggle[data-next='light'] .moon,
+.theme-toggle[data-next='dark'] .sun {
+  display: none;
+}
+.theme-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .brand {
   font-weight: 650;
@@ -173,12 +210,12 @@ pre {
 pre code {
   font-size: 1em;
 }
-@media (prefers-color-scheme: dark) {
-  .astro-code,
-  .astro-code span {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
-  }
+.astro-code {
+  background: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
+}
+.astro-code,
+.astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
 }
 
 table {
