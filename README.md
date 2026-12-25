@@ -45,6 +45,8 @@ commentId: my-post   # must be unique; never change it after publishing
 ---
 ```
 
+`socialImage: /images/my-card.png` is optional. It names a 1200 × 627 image in `public/images` that LinkedIn and other sites show when the post is shared.
+
 `commentId` names the GitHub discussion, so comments survive a renamed file or a new domain. Set `comments: false` to turn comments off for a post.
 
 Drafts are left off the site, but anyone can read them if this repo is public.

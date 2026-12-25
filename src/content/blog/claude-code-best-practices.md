@@ -4,6 +4,7 @@ description: A summary of Claude Code best practices from three claude.dev artic
 pubDate: 2026-12-22
 tags: [anthropic, claude-code, opus-55]
 draft: false
+socialImage: /images/claude-code-best-practices-card.png
 commentId: claude-code-opus55-best-practices
 ---
 

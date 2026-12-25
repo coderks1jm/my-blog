@@ -13,6 +13,8 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     tags: z.array(slug).default([]),
     draft: z.boolean().default(false),
+    // Shown when the post is shared, for example on LinkedIn. A 1200 x 627 file in public/images.
+    socialImage: z.string().startsWith('/images/').optional(),
     comments: z.boolean().default(true),
     // Names the GitHub discussion. Never change it once a post is published.
     commentId: slug,

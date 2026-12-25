@@ -16,11 +16,12 @@ interface Props {
   post: Post;
 }
 const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, comments, commentId } = post.data;
+const { title, description, pubDate, updatedDate, tags, socialImage, comments, commentId } =
+  post.data;
 const { Content, headings } = await render(post);
 ---
 
-<Base title={title} description={description} type="article">
+<Base title={title} description={description} type="article" socialImage={socialImage}>
   <article data-pagefind-body>
     <h1>{title}</h1>
     <p class="meta" data-pagefind-ignore>
