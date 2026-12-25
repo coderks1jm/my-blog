@@ -1,4 +1,5 @@
 ---
+import ThemeToggle from '../components/ThemeToggle.astro';
 import '../styles/global.css';
 import { SITE } from '../config';
 
@@ -26,6 +27,7 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <script is:inline src="/theme.js"></script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -42,15 +44,18 @@ const nav = [
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="/">{SITE.title}</a>
-      <nav aria-label="Main">
-        {
-          nav.map(({ href, label }) => (
-            <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'true' : undefined}>
-              {label}
-            </a>
-          ))
-        }
-      </nav>
+      <div class="site-menu">
+        <nav aria-label="Main">
+          {
+            nav.map(({ href, label }) => (
+              <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'true' : undefined}>
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+        <ThemeToggle />
+      </div>
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer">
