@@ -97,6 +97,19 @@ test('about page shows the cover and profile photos', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a post can name an image to show when it is shared', async ({ page, request }) => {
+  await page.goto('/blog/claude-code-best-practices/');
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(image).toMatch(/^https:\/\/ktarunsingh\.dev\/images\//);
+
+  const response = await request.get(new URL(image!).pathname);
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toBe('image/png');
+
+  await page.goto('/about/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+});
+
 test('search finds content and reports when there is none', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/search/');
