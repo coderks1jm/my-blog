@@ -1,8 +1,20 @@
 ---
+import { Image } from 'astro:assets';
+import cover from '../assets/about-cover.jpg';
+import profile from '../assets/about-profile.jpg';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="About">
+  <Image
+    class="cover"
+    src={cover}
+    alt=""
+    widths={[400, 664, 1000, 1328]}
+    sizes="(max-width: 44rem) calc(100vw - 2.5rem), 41.5rem"
+    priority
+  />
+  <Image class="avatar" src={profile} alt="Tarun Singh" width={128} densities={[1, 2, 3]} priority />
   <h1>About</h1>
   <p>
     I've been building software for 16 years, and I still learn something most weeks. This site is

@@ -85,6 +85,18 @@ test('light/dark button overrides the system setting and can return to it', asyn
   expect(errors).toEqual([]);
 });
 
+test('about page shows the cover and profile photos', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/about/');
+  for (const photo of [page.locator('img.cover'), page.getByRole('img', { name: 'Tarun Singh' })]) {
+    await expect(photo).toBeVisible();
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('search finds content and reports when there is none', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/search/');
