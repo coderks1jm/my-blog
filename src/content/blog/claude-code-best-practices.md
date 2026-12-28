@@ -2,6 +2,7 @@
 title: Claude Code best practices with an example
 description: A summary of Claude Code best practices from three claude.dev articles
 pubDate: 2026-12-22
+updatedDate: 2026-12-29
 tags: [anthropic, claude-code, opus-55]
 draft: false
 socialImage: /images/claude-code-best-practices-card.png
@@ -24,11 +25,13 @@ The summary was generated from the following articles:
 
 > At the time of writing, Opus 5.6 has just launched. I will share my initial impressions in the next post.
 
-The guide covers the practices in three sections (working with Claude Code, verification, code review), in the order they happen to a change. It then applies every one of them to **InvoiceHub**, a sample ASP.NET Core invoicing service, and ends with a checklist.
+I've left out cloud sessions and Claude Code Projects, because I prefer to run sessions locally.
 
-## Working with Claude Code: steering, approving, containing, orchestrating
+The guide covers the practices in three sections (working with Claude Code, verification, code review), in the order they happen to a change. It then applies them to **InvoiceHub**, a sample ASP.NET Core invoicing service, and ends with a checklist.
 
-Turn every human job in the loop into a setting or a check: CLAUDE.md steers, auto mode approves, deny rules and the sandbox say no, and a coordinator session starts the work. The table maps each old human job to what replaces it.
+## Working with Claude Code: steering, approving, containing
+
+Turn every human job in the loop into a setting or a check: CLAUDE.md steers, auto mode approves, and deny rules and the sandbox say no. The table maps each old human job to what replaces it.
 
 | Old human job | What replaces it |
 | --- | --- |
@@ -36,7 +39,6 @@ Turn every human job in the loop into a setting or a check: CLAUDE.md steers, au
 | Approving each command | Auto mode (a classifier model) |
 | Saying no | Deny rules, the sandbox, the environment |
 | Checking output | Tests, hooks, CI and a fresh reviewer |
-| Starting sessions | You, or a coordinator session |
 
 ### 1. Keep CLAUDE.md short and write down only what the code can’t tell Claude
 
@@ -72,14 +74,6 @@ Deny rules only see command text. A harmless-looking `dotnet test` can run a dep
 
 - Recommended user settings: `enabled: true`, `failIfUnavailable: true`, `allowUnsandboxedCommands: false`, `autoAllowBashIfSandboxed: false`, and strip secret environment variables with `credentials.envVars`.
 - It catches mistakes but isn’t a security boundary. Review a cloned repo’s own `.claude/settings.json`, which can loosen it. Never exclude your test runner via `sandbox.excludedCommands`. Native Windows has no sandbox; Linux and WSL2 need `bubblewrap` and `socat`.
-
-### 5. Run long work in cloud sessions, and orchestrate with threads
-
-- A **cloud session** gets its own machine and a fresh clone, with no `.env` or SSH keys. Network access is limited to package registries and GitHub by default. API keys go in as network secrets, which Claude can use without seeing.
-- Configure the environment once: network level, a setup script (cached), test-only environment variables and network secrets. Run a setup-only session first. Push your branch before starting, or your hooks and rules won’t be there.
-- Your `~/.claude/settings.json` doesn’t travel to the cloud, so state permissions you need in the prompt.
-- **Orchestrate** with a coordinator session (Claude Code Projects, beta). It splits a goal into threads, each a cloud session that opens and watches its own PR. Give it only the goal and what the code can’t show. Ask it to propose threads first, run at most three at once, and keep them off the same files.
-- Project threads don’t pick up the repo’s deny rules or hooks, so CI and review must catch whatever threads skip.
 
 ## Verification: checks that pass or fail, out of reach of the change
 
@@ -127,7 +121,7 @@ Instructions can be skipped or lost in compaction. A **Stop hook** runs your che
 - Deny `Edit` on hooks, settings, `scripts/check.sh` and acceptance tests, and list them in CODEOWNERS behind branch protection.
 - Code Review reads `REVIEW.md` (the reviewer's rules file, covered in the next section) from the base branch, never from the PR. Gating rules live where the change can’t reach.
 - Review commits, not in-flight pushes. A passing review on an outdated commit means nothing.
-- Check what the sandbox can’t: in cloud sessions, `git diff` the test folder against your commit before merging.
+- Check what the sandbox can’t: `git diff` the test folder against your commit before merging.
 
 ### Make checks targeted and traceable
 
@@ -205,7 +199,7 @@ InvoiceHub is a fictional B2B invoicing service, used here to apply every practi
 
 **The task:** move payment capture from the legacy `AcmePayV1Client` to the gateway’s v2 API (v1 shuts down next quarter), and add partial payments so a customer can pay an invoice in instalments. It touches money, a migration and the UI, so it exercises every layer.
 
-[![Flowchart of the InvoiceHub change pipeline. A lean CLAUDE.md leads to locked acceptance tests, then a cloud session, then the check.sh gate. If the gate fails, the Stop hook sends Claude back to the cloud session, up to 3 times. If it passes, a PR opens and goes through PR review, risk-tier approval, the merge queue and a flagged release. Turning the flag off rolls back without a deploy.](/images/invoicehub-pipeline.png)](/images/invoicehub-pipeline.png)
+[![Flowchart of the InvoiceHub change pipeline. A lean CLAUDE.md leads to locked acceptance tests, then a local session, then the check.sh gate. If the gate fails, the Stop hook sends Claude back to the local session, up to 3 times. If it passes, a PR opens and goes through PR review, risk-tier approval, the merge queue and a flagged release. Turning the flag off rolls back without a deploy.](/images/invoicehub-pipeline.png)](/images/invoicehub-pipeline.png)
 
 *Select the diagram to see it full size.*
 
@@ -365,7 +359,7 @@ Ask Claude once to write `scripts/check.sh`: the fast checks only, failing on th
 
 ```bash
 #!/bin/bash
-# scripts/check.sh: fast checks for every turn end in cloud sessions. The differential suite runs in CI.
+# scripts/check.sh: fast checks for every turn end. The differential suite runs in CI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -375,13 +369,15 @@ dotnet test tests/InvoiceHub.UnitTests --no-build
 dotnet test tests/InvoiceHub.Acceptance --no-build --filter "Category!=Differential"
 ```
 
-In cloud sessions, `scripts/check.sh` runs at every turn end, so it must be fast: format check, a warnings-as-errors build, unit, property and acceptance tests, all under about two minutes. The slow differential suite runs in CI. The hook turns a failure into exit code 2, so Claude keeps working, and gives up after three tries:
+`scripts/check.sh` runs whenever Claude finishes a turn with changes, so it must be fast: format check, a warnings-as-errors build, unit, property and acceptance tests, all under about two minutes. The slow differential suite runs in CI. The hook turns a failure into exit code 2, so Claude keeps working, and gives up after three tries:
 
 ```bash
 #!/bin/bash
 # .claude/hooks/on-stop.sh
-[ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0   # run only in cloud sessions (hooks run outside the sandbox)
 cd "$CLAUDE_PROJECT_DIR" || exit 2
+
+# Nothing differs from main, so there is nothing to check. This keeps questions and planning quick.
+if git diff --quiet origin/main && [ -z "$(git status --porcelain)" ]; then exit 0; fi
 
 if bash scripts/check.sh > /tmp/check.log 2>&1 < /dev/null; then
   rm -f /tmp/check.tries; exit 0
@@ -401,19 +397,19 @@ echo "Checks failed"
 exit 2
 ```
 
-Test it in a fresh clone in a temp folder, so no ignored files are present. Run the hook with `CLAUDE_CODE_REMOTE=true` and `CLAUDE_PROJECT_DIR` pointing at the clone, once as is and once with a test broken on purpose. Expect exit code 0, then 2, and delete `/tmp/check.tries` afterwards.
+Hooks run outside the sandbox, so `check.sh` and the tests it runs can reach whatever you can. Keep real secrets out of the repo folder, and give the tests only fake values.
 
-### Step 6: Run it as a cloud session, or split it into threads
+Test it in a fresh clone in a temp folder, so no ignored files are present. Run the hook with `CLAUDE_PROJECT_DIR` pointing at the clone, once with a harmless change and once with a test broken on purpose. Expect exit code 0, then 2, and delete `/tmp/check.tries` afterwards.
 
-The cloud environment for InvoiceHub uses Limited network with package managers allowed, plus `sandbox.acmepay.example`. Its setup script installs the .NET 10 SDK and starts Postgres, and finishes in under five minutes so the result is cached. Environment variables hold test values only, such as `ConnectionStrings__Default=Host=localhost;Database=app;Username=test;Password=test`. The AcmePay sandbox key is a network secret scoped to the sandbox host, so Claude can call it without ever seeing it.
+### Step 6: Give Claude the whole task
+
+Run the task on your own machine, from the repo root, so the deny rules, hooks and sandbox from the earlier steps all apply. Start Postgres with `docker compose up -d postgres` first, and use only the fake values in `tests/.env.test`. The slow differential suite still runs in CI.
 
 `prompt.txt` states the task, what done means and what the PR must contain, not the steps:
 
 > Move payment capture to IPaymentGatewayV2 and add partial payments. Done means scripts/check.sh passes, the acceptance tests pass unchanged, and you followed the verify skill. Solve the real problem, not just the tested cases. Commit as you go. If you’re blocked, push what you have and say what’s blocking you. Open a PR with test output, decisions, risk and rollback steps. Don’t merge.
 
-Push the branch, then run `claude --cloud "$(cat prompt.txt)"` and close the laptop.
-
-With Claude Code Projects you could instead give a coordinator the goal and let it propose three threads: the v2 adapter with differential tests, the partial-payment domain logic with property tests, and the dashboard flow with end-to-end tests. They’d touch different files. Threads don’t load the repo’s deny rules or hooks, so CI must catch what they skip.
+Create a branch, then run `claude "$(cat prompt.txt)"`. Keep the computer awake while Claude works.
 
 ### Step 7: Review the PR in layers, scaled by risk
 
@@ -460,7 +456,7 @@ The merge queue reruns every check against `main` with the change applied. Parti
 
 Once checks and CI block every merge until they pass, and the environment limits Claude to what the task needs, hand Claude whole tasks and let them run. Then watch where sessions still get stuck or need you, and hand that over next.
 
-Every job you used to do in the loop now has an owner. The model steers. Auto mode approves. Deny rules and the environment say no. Tests, hooks, CI and a fresh reviewer check the work. You start the first session and review what comes out.
+Every job you used to do in the loop now has an owner. The model steers. Auto mode approves. Deny rules and the sandbox say no. Tests, hooks, CI and a fresh reviewer check the work. You start the session and review what comes out.
 
 ### Let Claude set up the repo with you
 
@@ -468,15 +464,15 @@ You don’t have to build the setup in these steps by hand. Run Claude Code on y
 
 The general-purpose setup prompt is in [Rethinking Claude Code best practices → Give Claude a bigger task](https://claude.dev/blog/rethinking-claude-code-best-practices/#give-claude-a-bigger-task). Copy it from there into Claude Code. For InvoiceHub, use this version:
 
-> Set up this repo so I can hand you a large task in a cloud session, leave it running, and trust the PR that comes back. We’re done when the gaps I approve are committed on a new branch, you’ve shown me the checks working, and I have a list of what’s left for me.
+> Set up this repo so I can hand you a large task, leave it running, and trust the PR that comes back. We’re done when the gaps I approve are committed on a new branch, you’ve shown me the checks working, and I have a list of what’s left for me.
 >
-> Use the setup described in this guide: lean CLAUDE.md, auto mode trust settings, deny rules, sandbox, cloud environment, acceptance tests + verify skill + scripts/check.sh, the Stop hook, CI with CODEOWNERS and branch protection, a Claude reviewer with REVIEW.md, and project instructions. Where my Claude Code version or the docs disagree with this list, follow the docs and tell me.
+> Use the setup described in this guide: lean CLAUDE.md, auto mode trust settings, deny rules, sandbox, acceptance tests + verify skill + scripts/check.sh, the Stop hook, CI with CODEOWNERS and branch protection, and a Claude reviewer with REVIEW.md. Where my Claude Code version or the docs disagree with this list, follow the docs and tell me.
 >
 > 1. **Look first.** Review my Claude Code version, CLAUDE.md, skills, hooks, settings, CI, CODEOWNERS and the default branch’s rules (use gh read-only). Don’t open .env files, appsettings.Production.json or \~/.claude.json. For settings files, only list keys and count rules with jq. Give me one table: have / missing / doesn’t apply for each item, and the three riskiest gaps.
 > 2. **Ask, don’t guess.** One question at a time, with your best guess: which plan I’m on, what can’t be undone here, which paths are risky, who reviews, whether a merge or comment can trigger a deploy, and which task I’ll hand over first. Then propose what to fix and what to skip. A small setup I understand beats a complete one.
 > 3. **Fix on a new branch,** riskiest first, after confirming I have no uncommitted changes. For each change, say in two sentences what it protects against, show the diff, and commit only when I agree. Add the deny rules last, in one edit, because they take effect immediately and would block your own edits. Leave pushing, GitHub settings and my user settings to me, and give me the snippets instead.
-> 4. **Prove it works** in a fresh clone in a temp folder. Run on-stop.sh with CLAUDE\_CODE\_REMOTE=true, once as is and once with a test you broke on purpose. Show me the exit codes: 0, then 2. Use fake secrets only, and never publish, push or deploy.
-> 5. **End with my to-do list:** commands for me to run (`/doctor prompt-audit`, `/permissions`, `/auto-mode-setup`, `/install-github-app`), GitHub and claude.ai settings, cloud environment values, a prompt.txt for the first task, and what you couldn’t check.
+> 4. **Prove it works** in a fresh clone in a temp folder. Run on-stop.sh once with a harmless change and once with a test you broke on purpose. Show me the exit codes: 0, then 2. Use fake secrets only, and never publish, push or deploy.
+> 5. **End with my to-do list:** commands for me to run (`/doctor prompt-audit`, `/permissions`, `/auto-mode-setup`, `/install-github-app`), GitHub settings, a prompt.txt for the first task, and what you couldn’t check.
 
 ## What I'll try first with my team
 One habit I'm keeping is using Plan mode by default, especially for open-ended features. I go back and forth with Claude until I'm happy with the plan, because a wrong approach is cheaper to fix before any code is written.
@@ -486,7 +482,6 @@ Here are the new things I'll try:
 2. **Locked acceptance tests.** We'll agree on what "done" means first, and Claude won't be able to change the tests to make them pass.
 3. **Hooks and a `verify` skill.** Claude will have to run the app and pass the checks before it can say it's finished.
 4. **A `REVIEW.md`.** It will tell the AI reviewer which mistakes matter most to us.
-5. **Claude Code Projects.** I'll let Claude split a bigger goal into threads that each open their own PR, so more work can run at the same time.
 
 ## Quick-reference checklist
 
@@ -503,7 +498,6 @@ Work through this list once per repository, then revisit it every quarter.
 - [ ] Old allow rules removed; `autoMode` trust settings written with `$defaults` kept
 - [ ] Deny rules for secret files and irreversible commands in the repo’s `.claude/settings.json`
 - [ ] Home-folder key rules and the sandbox (fail if unavailable, no unsandboxed fallback) in user settings
-- [ ] Cloud environment with limited network, test-only variables and network secrets
 - [ ] Tests have an env file with fake values; deny rules added last
 
 **Verify**
