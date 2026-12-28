@@ -118,7 +118,8 @@ test('search finds content and reports when there is none', async ({ page }) => 
     'href',
     '/demos/regex-tester/',
   );
-  await page.getByRole('searchbox').fill('zzzzqqqq');
+  // Search falls back to shorter words, even single letters, so use an alphabet the posts don't.
+  await page.getByRole('searchbox').fill('жжжжжжжж');
   await expect(page.getByRole('status')).toContainText('No results');
   expect(errors).toEqual([]);
 });
