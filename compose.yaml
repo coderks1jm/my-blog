@@ -4,6 +4,7 @@ services:
       context: .
       target: dev
     init: true
+    command: ["sh", "-c", "rm -f .astro/dev.json && exec npm run dev -- --host 0.0.0.0"]
     ports:
       - "127.0.0.1:4321:4321"
     environment:
