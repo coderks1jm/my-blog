@@ -19,8 +19,10 @@ Anthropic has become very restrictive lately. With not allowing basic ML work [r
 
 ## What I am doing next
 So far I am happy with Opus 5.6. I have a Pro subscription, but I am beginning to explore other frontier models including open weight models. I don't want to depend on one vendor. I plan to use OpenRouter with OpenCode as harness, that way I can mix and match models based on purpose, while keeping costs down.
-My 2019 Macbook Pro has 8 GB VRAM and 64GB RAM which is able to run Qwen 3.6 35B A3B Q6_K in LM Studio giving me 13 tokens/sec. It can do basic stuff but not agentic coding. Haven't had the chance to try Qwen4 35B A3B, been too busy building and learning stuff with Opus. :)
+My 2019 Macbook Pro has 8 GB VRAM and 64GB RAM which is able to run Qwen 3.6 35B A3B Q6_K in LM Studio giving me 13 tokens/sec. It can do basic stuff but not agentic coding. Haven't had the chance to try Qwen4 35B A3B, been too busy building and learning stuff with Opus. 😄
 
 Found this nice intro article about open weight models in one of the HN comments: [Getting started with open models](https://gist.github.com/abalashov/8d0dcc9f036381b235c0e229541b78c0)
 
-I will share how OpenRouter and OpenCode work out in a future post. Until then I am focusing on migrating one of my home projects using Opus 5.6.
+I will share how OpenRouter and OpenCode work out in a future post. Until then I am focusing on revamping one of my old home projects using Opus 5.6.
+
+Happy New Year! 🥳
