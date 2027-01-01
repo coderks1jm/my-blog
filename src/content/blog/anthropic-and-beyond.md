@@ -23,6 +23,6 @@ My 2019 Macbook Pro has 8 GB VRAM and 64GB RAM which is able to run Qwen 3.6 35B
 
 Found this nice intro article about open weight models in one of the HN comments: [Getting started with open models](https://gist.github.com/abalashov/8d0dcc9f036381b235c0e229541b78c0)
 
-I will share how OpenRouter and OpenCode work out in a future post. Until then I am focusing on revamping one of my old home projects using Opus 5.6.
+I will share how OpenRouter and OpenCode work out in a future post. Until then I am focusing on revamping one of my old hobby projects using Opus 5.6.
 
 Happy New Year! 🥳
